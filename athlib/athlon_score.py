@@ -125,24 +125,6 @@ def _scoring_objects_create() -> None:
             _scoring_objects[scoring_key(o["gender"], o["event_code"])] = o
 
 
-def masters_long_hurdles(gender: str, age: int) -> str:
-    """The long hurdles race run by masters of this age.
-
-    >>> masters_long_hurdles("M", 59)
-    '400H'
-    >>> masters_long_hurdles("M", 60)
-    '300H'
-    >>> masters_long_hurdles("F", 70)
-    '200H'
-    """
-    from_300, from_200 = (50, 70) if gender == "F" else (60, 80)
-    if age >= from_200:
-        return "200H"
-    if age >= from_300:
-        return "300H"
-    return "400H"
-
-
 def score(gender: str, event_code: str, value: Decimal, age: str = None, esaa: bool = False) -> Optional[int]:
     """Function to determine IAAF score, based on gender, event and performance.
     
@@ -174,12 +156,6 @@ def score(gender: str, event_code: str, value: Decimal, age: str = None, esaa: b
     elif gender == "M" and event_code in ["80H", "100H"]:
         event_code = "110H"
         # print("Scoring veterans 80H/100H as 110H")
-
-    # likewise 300H and 200H, at the ages where they replace the 400H. The WMA
-    # factor already converts these to a 400H equivalent. Younger athletes can
-    # run a 200H in its own right (e.g. icosathlon), scored on the 200H table.
-    elif age and event_code == masters_long_hurdles(gender, age):
-        event_code = "400H"
 
     # Drop out if no coefficients defined (e.g. bad event/gender)
     key = scoring_key(gender, event_code)
