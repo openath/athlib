@@ -128,6 +128,25 @@ class IaafScoreTests(TestCase):
 
 
 
+    def test_wma_long_hurdles(self):
+        # 300H and 200H replace the 400H for older masters, and score on its table
+        self.assertEqual(score("M", "300H", Decimal('45.0'), 60), 896)
+        self.assertEqual(score("M", "200H", Decimal('35.0'), 80), 1075)
+        self.assertEqual(score("F", "300H", Decimal('65.2'), 50), 391)
+        self.assertEqual(score("F", "200H", Decimal('40.0'), 70),
+                         score("F", "400H", Decimal('40.0'), 70))
+
+        # each side of the ages where the race changes
+        self.assertIsNone(score("M", "300H", Decimal('45.0'), 59))
+        self.assertIsNone(score("M", "300H", Decimal('45.0'), 80))
+        self.assertIsNone(score("F", "300H", Decimal('45.0'), 49))
+        self.assertIsNone(score("F", "300H", Decimal('45.0'), 70))
+
+        # a 200H in its own right still uses the 200H table
+        self.assertEqual(score("M", "200H", Decimal('30.0')), 498)
+        self.assertNotEqual(score("M", "200H", Decimal('30.0'), 50),
+                            score("M", "400H", Decimal('30.0'), 50))
+
     def test_esaa_adjusted_score(self):
         # Tha famous boys 800 issue.
         self.assertEqual(score("M", "800", 120, esaa=True), 769)
